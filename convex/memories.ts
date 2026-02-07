@@ -89,6 +89,13 @@ export const remove = mutation({
   },
 });
 
+// Tüm hafızaları listele (Memory Viewer için)
+export const listAll = query({
+  handler: async (ctx) => {
+    return await ctx.db.query("memories").order("desc").collect();
+  },
+});
+
 // Kaynak bazlı istatistikler
 export const stats = query({
   handler: async (ctx) => {

@@ -26,8 +26,11 @@ export default defineSchema({
     lastRun: v.optional(v.number()),
     status: v.string(), // "active", "paused", "completed"
     payload: v.optional(v.string()), // JSON string
+    color: v.optional(v.string()), // renk kodu
+    project: v.optional(v.string()), // hangi projeye ait
     createdAt: v.number(),
-  }).index("by_nextRun", ["nextRun"]),
+  }).index("by_nextRun", ["nextRun"])
+    .index("by_status", ["status"]),
 
   // Memory/Documents for Global Search
   memories: defineTable({

@@ -20,19 +20,20 @@ interface AppInfo {
 
 const APPS: AppInfo[] = [
   {
-    id: "cryptoowl",
-    name: "CryptoOwl",
+    id: "wealthowl",
+    name: "WealthOwl",
     icon: "🦉",
-    description: "Kripto takip uygulaması — Binance entegrasyonu, portföy yönetimi, fiyat alarmları",
+    description: "Finansal Varlık Takip Platformu — Kripto, BIST100, Altın/Gümüş, Döviz kurları",
     category: "app",
     ports: { frontend: 3000, backend: 3001 },
-    techStack: ["React", "TypeScript", "TailwindCSS", "Express", "SQLite"],
+    techStack: ["React", "TypeScript", "TailwindCSS", "Express", "Binance API", "Yahoo Finance"],
     features: [
-      "Binance API ile gerçek zamanlı fiyatlar",
+      "Kripto: Binance API ile gerçek zamanlı fiyatlar",
+      "Borsa: BIST100 endeksi & Türk hisseleri (Yahoo Finance)",
+      "Emtia: Altın & Gümüş takibi",
+      "Döviz: USD/TRY, EUR/TRY, GBP/TRY kurları",
       "Portföy yönetimi & PnL hesaplama",
-      "Fiyat alarm sistemi",
-      "Telegram bildirimleri",
-      "Market istatistikleri (Gainers/Losers)",
+      "Fiyat alarm sistemi & Telegram bildirimleri",
     ],
     github: "https://github.com/mertpasacukur/cryptoowl",
     gradient: "from-amber-500 to-orange-600",

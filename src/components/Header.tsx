@@ -19,11 +19,20 @@ interface QuickLink {
 }
 
 const QUICK_LINKS: QuickLink[] = [
-  { name: "CryptoOwl", icon: "🦉", url: "http://localhost:3000", description: "Kripto Takip" },
+  { name: "WealthOwl", icon: "🦉", url: "http://localhost:3000", description: "Finansal Takip" },
   { name: "TaskOwl", icon: "🦉", url: "http://localhost:5173", description: "İş Takip" },
   { name: "Convex", icon: "⚡", url: "https://dashboard.convex.dev/d/calm-oyster-996", description: "Backend DB" },
   { name: "GitHub", icon: "📦", url: "https://github.com/mertpasacukur", description: "Repositories" },
 ];
+
+function formatUptime(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  if (h > 0) return `${h}s ${m}d ${s}sn`;
+  if (m > 0) return `${m}d ${s}sn`;
+  return `${s}sn`;
+}
 
 export function Header() {
   const [models] = useState<ModelStatus[]>([
@@ -46,12 +55,14 @@ export function Header() {
   ]);
 
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [uptime, setUptime] = useState(0);
   const [showQuickLinks, setShowQuickLinks] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
+      setUptime((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -91,6 +102,12 @@ export function Header() {
 
           {/* Right Side */}
           <div className="flex items-center gap-3">
+            {/* Uptime */}
+            <div className="hidden lg:flex items-center gap-2 text-xs bg-[#12121a] px-3 py-2 rounded-xl border border-[#1e1e2e] text-gray-500">
+              <span>⏱️</span>
+              <span className="font-mono">{formatUptime(uptime)}</span>
+            </div>
+
             {/* Quick Launch */}
             <div className="relative" ref={dropdownRef}>
               <button
@@ -145,7 +162,7 @@ export function Header() {
         </div>
 
         {/* Mobile Models Row */}
-        <div className="md:hidden flex items-center gap-3 mt-4 pt-4 border-t border-[#1e1e2e]">
+        <div className="md:hidden flex items-center gap-3 mt-4 pt-4 border-t border-[#1e1e2e] overflow-x-auto">
           {models.map((model) => (
             <ModelBadge key={model.name} model={model} compact />
           ))}
@@ -164,7 +181,7 @@ function ModelBadge({ model, compact = false }: { model: ModelStatus; compact?: 
 
   if (compact) {
     return (
-      <div className="flex items-center gap-2 bg-[#12121a] px-4 py-2 rounded-xl border border-[#1e1e2e]">
+      <div className="flex items-center gap-2 bg-[#12121a] px-4 py-2 rounded-xl border border-[#1e1e2e] shrink-0">
         <span>{model.icon}</span>
         <span className="text-sm text-gray-300 font-medium">{model.name}</span>
         <span className={`w-2 h-2 rounded-full ${statusColors[model.status]}`}></span>

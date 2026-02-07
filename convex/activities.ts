@@ -51,6 +51,35 @@ export const add = mutation({
   },
 });
 
+// Son 7 günlük aktiviteler (grafik için)
+export const weekly = query({
+  handler: async (ctx) => {
+    const now = Date.now();
+    const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+    
+    const activities = await ctx.db
+      .query("activities")
+      .withIndex("by_timestamp")
+      .filter((q) => q.gte(q.field("timestamp"), sevenDaysAgo))
+      .order("desc")
+      .collect();
+    
+    return activities;
+  },
+});
+
+// Son aktivite timestamp
+export const lastActivity = query({
+  handler: async (ctx) => {
+    const last = await ctx.db
+      .query("activities")
+      .withIndex("by_timestamp")
+      .order("desc")
+      .first();
+    return last ? last.timestamp : null;
+  },
+});
+
 // İstatistikler
 export const stats = query({
   handler: async (ctx) => {

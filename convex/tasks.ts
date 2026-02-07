@@ -17,7 +17,7 @@ export const active = query({
   handler: async (ctx) => {
     return await ctx.db
       .query("scheduledTasks")
-      .filter((q) => q.eq(q.field("status"), "active"))
+      .withIndex("by_status", (q) => q.eq("status", "active"))
       .collect();
   },
 });
@@ -45,6 +45,53 @@ export const thisWeek = query({
   },
 });
 
+// Bugünün görevleri
+export const today = query({
+  handler: async (ctx) => {
+    const now = new Date();
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(now);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const tasks = await ctx.db
+      .query("scheduledTasks")
+      .collect();
+
+    return tasks.filter(t => {
+      // Once tasks: scheduled for today
+      if (t.scheduleType === "once" && t.scheduledAt) {
+        return t.scheduledAt >= startOfDay.getTime() && t.scheduledAt <= endOfDay.getTime();
+      }
+      // Recurring tasks: always show (they run every day or more frequently)
+      if (t.scheduleType === "recurring" || t.scheduleType === "cron") {
+        return t.status === "active";
+      }
+      // Fallback: check nextRun
+      if (t.nextRun) {
+        return t.nextRun >= startOfDay.getTime() && t.nextRun <= endOfDay.getTime();
+      }
+      return false;
+    });
+  },
+});
+
+// Son tamamlanan görevler
+export const recentCompleted = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, args) => {
+    const limit = args.limit ?? 5;
+    const tasks = await ctx.db
+      .query("scheduledTasks")
+      .collect();
+
+    return tasks
+      .filter(t => t.lastRun != null)
+      .sort((a, b) => (b.lastRun ?? 0) - (a.lastRun ?? 0))
+      .slice(0, limit);
+  },
+});
+
 // Yeni görev ekle
 export const add = mutation({
   args: {
@@ -54,6 +101,8 @@ export const add = mutation({
     scheduleExpression: v.optional(v.string()),
     scheduledAt: v.optional(v.number()),
     payload: v.optional(v.string()),
+    color: v.optional(v.string()),
+    project: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("scheduledTasks", {
