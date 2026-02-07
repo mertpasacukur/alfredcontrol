@@ -69,6 +69,7 @@ const APPS: AppInfo[] = [
     description: "Mission Control Dashboard — Activity Feed, Calendar, Search, AI Models",
     category: "app",
     ports: { frontend: 3003 },
+    github: "https://github.com/mertpasacukur/alfredcontrol",
     techStack: ["NextJS 16", "Convex", "TypeScript", "TailwindCSS"],
     features: [
       "Activity Feed — tüm aksiyonları takip",
